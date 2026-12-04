@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+/*PERSONALITY*/
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MusicCat Listener</title>
+<style>
+  /* One white background for everything, grey buttons. */
+  :root {
+    color-scheme: light;
+    --bg: #FFFFFF; --text: #1A1A1A; --quiet: #5E5E5E; --line: #BDBDBD; --track: #E8E8E8;
+    --button: #E6E6E6; --button-hover: #D6D6D6; --meter: #3A3A3A;
+    --good: #17805A; --warn: #8A5A00; --bad: #B42318;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 56px; }
+  header { display: flex; align-items: center; gap: 18px; margin-bottom: 8px; }
+  header svg { flex: none; width: 88px; height: auto; }
+  h1 { font-size: 28px; line-height: 1.1; margin: 0; }
+  header p { margin: 4px 0 0; color: var(--quiet); }
+  header p.byline { color: var(--text); font-weight: 700; font-size: 14px; margin-top: 6px; }
+  section { margin-top: 40px; }
+  h2 { font-size: 20px; margin: 0 0 6px; }
+  section > p { margin: 0 0 14px; color: var(--quiet); font-size: 15px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 0; padding: 10px 16px; cursor: pointer;
+           background: var(--button); color: var(--text); min-height: 44px; }
+  button:hover:not(:disabled) { background: var(--button-hover); }
+  button.secondary { background: var(--button); color: var(--text); }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+  .link { background: none; border: 0; color: var(--text); padding: 0; font-weight: 600; text-decoration: underline; min-height: 0; }
+  .link:hover:not(:disabled) { background: none; }
+  .status { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 15px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--quiet); flex: none; }
+  .dot.good { background: var(--good); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+  .help { margin-top: 8px; font-size: 14px; color: var(--warn); font-weight: 600; }
+  .meters { display: grid; grid-template-columns: 140px 1fr; gap: 10px 14px; align-items: center; }
+  .bar { height: 14px; background: var(--track); overflow: hidden; }
+  .bar > div { height: 100%; width: 0%; transition: width 60ms linear; }
+  #levelBar { background: var(--meter); } #musicBar { background: var(--good); }
+  .stats { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 18px; align-items: center; }
+  .stat small { display: block; color: var(--quiet); font-size: 13px; }
+  .stat b { font-size: 22px; }
+  #beatDot { width: 26px; height: 26px; border-radius: 50%; background: var(--track); transition: background 120ms; }
+  #beatDot.on { background: var(--meter); transition: none; }
+  label.slider { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 15px; color: var(--quiet); }
+  label.slider span:first-child { width: 96px; flex: none; }
+  label.slider output { width: 110px; flex: none; text-align: right; }
+  input[type=range] { flex: 1; accent-color: var(--meter); }
+  .banner { color: var(--bad); margin: 20px 0 0; display: none; }
+  label.slider select { font: inherit; background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: 0; padding: 6px 10px; }
+  .hear { margin-top: 14px; font-size: 15px; color: var(--quiet); min-height: 22px; }
+  .hear b { color: var(--text); font-weight: 600; }
+  input[type=text] { font: inherit; background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: 0; padding: 9px 10px; flex: 1; min-width: 160px; min-height: 44px; }
+  input[type=text]::placeholder { color: var(--quiet); }
+  input[type=file] { font: inherit; font-size: 14px; }
+  .taught { list-style: none; padding: 0; margin: 12px 0 0; }
+  .taught li { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 15px; }
+  .taught li span { flex: 1; }
+  .said { font-size: 17px !important; font-weight: 600; }
+  .sub { color: var(--quiet); font-size: 14px; margin-top: 12px; }
+  footer { color: var(--quiet); font-size: 14px; margin-top: 44px; }
+  footer ul { padding-left: 18px; }
+  footer li { margin-bottom: 4px; }
+  footer .credits { font-size: 13px; margin-top: 14px; }
+  @media (max-width: 520px) { header { align-items: flex-start; } header svg { width: 64px; } .meters { grid-template-columns: 1fr; gap: 4px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg width="88" height="75" viewBox="0 0 208 177" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MusicCat">
+<mask id="path-1-inside-1_2049_254" fill="white">
+<path d="M171.788 2.40349C175.486 -1.85911 182.405 -0.190531 183.487 5.34783C191.592 46.8376 183.94 74.2398 178.869 115.032C178.743 116.051 178.41 116.982 177.925 117.798C178.008 119.049 178.053 120.31 178.053 121.579C178.053 157.255 164.552 176.982 103.553 176.983C42.5529 176.983 29.0528 157.255 29.0528 121.579C29.0528 119.707 29.1452 117.853 29.3253 116.021C23.9112 77.0964 15.6164 49.886 27.2559 10.217C28.7643 5.07635 35.3238 3.87497 38.793 7.95721L82.6426 59.5617C89.2765 57.8829 96.2936 56.9826 103.553 56.9826C110.133 56.9826 116.513 57.7229 122.59 59.1115L171.788 2.40349Z"/>
+</mask>
+<g filter="url(#filter0_i_2049_254)">
+<path d="M171.788 2.40349C175.486 -1.85911 182.405 -0.190531 183.487 5.34783C191.592 46.8376 183.94 74.2398 178.869 115.032C178.743 116.051 178.41 116.982 177.925 117.798C178.008 119.049 178.053 120.31 178.053 121.579C178.053 157.255 164.552 176.982 103.553 176.983C42.5529 176.983 29.0528 157.255 29.0528 121.579C29.0528 119.707 29.1452 117.853 29.3253 116.021C23.9112 77.0964 15.6164 49.886 27.2559 10.217C28.7643 5.07635 35.3238 3.87497 38.793 7.95721L82.6426 59.5617C89.2765 57.8829 96.2936 56.9826 103.553 56.9826C110.133 56.9826 116.513 57.7229 122.59 59.1115L171.788 2.40349Z" fill="#2D2D2D"/>
+</g>
+<path d="M171.788 2.4035L172.544 3.05882V3.05881L171.788 2.4035ZM183.487 5.34783L184.469 5.15612L184.469 5.15607L183.487 5.34783ZM178.869 115.032L177.877 114.909V114.909L178.869 115.032ZM177.925 117.798L177.065 117.287L176.906 117.554L176.927 117.864L177.925 117.798ZM178.053 121.579H179.053V121.579H178.053ZM103.553 176.983V177.983V177.983V176.983ZM29.0528 121.579H28.0528V121.579H29.0528ZM29.3253 116.021L30.3205 116.118L30.3321 116L30.3157 115.883L29.3253 116.021ZM27.2559 10.217L26.2964 9.93542V9.93543L27.2559 10.217ZM38.793 7.95721L39.5551 7.30968L39.555 7.30963L38.793 7.95721ZM82.6426 59.5617L81.8806 60.2092L82.284 60.684L82.888 60.5311L82.6426 59.5617ZM103.553 56.9826V55.9826V55.9826V56.9826ZM122.59 59.1115L122.367 60.0864L122.952 60.22L123.345 59.7668L122.59 59.1115ZM171.788 2.4035L172.544 3.05881C175.732 -0.615881 181.594 0.87229 182.506 5.53959L183.487 5.34783L184.469 5.15607C183.217 -1.25335 175.241 -3.10233 171.033 1.74818L171.788 2.4035ZM183.487 5.34783L182.506 5.53954C190.57 46.8254 182.964 73.9915 177.877 114.909L178.869 115.032L179.862 115.156C184.917 74.4881 192.613 46.8498 184.469 5.15612L183.487 5.34783ZM178.869 115.032L177.877 114.909C177.768 115.787 177.482 116.587 177.065 117.287L177.925 117.798L178.785 118.309C179.338 117.377 179.718 116.315 179.862 115.156L178.869 115.032ZM177.925 117.798L176.927 117.864C177.009 119.095 177.053 120.333 177.053 121.579H178.053H179.053C179.053 120.287 179.007 119.004 178.923 117.732L177.925 117.798ZM178.053 121.579H177.053C177.053 139.322 173.69 152.796 163.028 161.899C152.313 171.047 134 175.983 103.553 175.983L103.553 176.983V177.983C134.105 177.983 153.042 173.054 164.327 163.42C175.665 153.74 179.053 139.512 179.053 121.579H178.053ZM103.553 176.983V175.983C73.1051 175.983 54.7926 171.047 44.0772 161.899C33.4156 152.796 30.0528 139.322 30.0528 121.579H29.0528H28.0528C28.0528 139.512 31.4401 153.74 42.7785 163.42C54.0632 173.054 73.0006 177.983 103.553 177.983V176.983ZM29.0528 121.579H30.0528C30.0528 119.74 30.1436 117.918 30.3205 116.118L29.3253 116.021L28.3301 115.923C28.1468 117.787 28.0528 119.674 28.0528 121.579H29.0528ZM29.3253 116.021L30.3157 115.883C24.8828 76.8235 16.6534 49.9038 28.2155 10.4985L27.2559 10.217L26.2964 9.93543C14.5795 49.8682 22.9395 77.3692 28.3348 116.158L29.3253 116.021ZM27.2559 10.217L28.2155 10.4985C29.4837 6.17621 35.0395 5.08461 38.031 8.60478L38.793 7.95721L39.555 7.30963C35.6082 2.66534 28.0448 3.9765 26.2964 9.93542L27.2559 10.217ZM38.793 7.95721L38.031 8.60473L81.8806 60.2092L82.6426 59.5617L83.4047 58.9142L39.5551 7.30968L38.793 7.95721ZM82.6426 59.5617L82.888 60.5311C89.4417 58.8727 96.3763 57.9826 103.553 57.9826V56.9826V55.9826C96.2108 55.9826 89.1113 56.8932 82.3973 58.5923L82.6426 59.5617ZM103.553 56.9826L103.553 57.9826C110.058 57.9826 116.363 58.7144 122.367 60.0864L122.59 59.1115L122.813 58.1366C116.663 56.7313 110.208 55.9826 103.553 55.9826V56.9826ZM122.59 59.1115L123.345 59.7668L172.544 3.05882L171.788 2.4035L171.033 1.74817L121.835 58.4562L122.59 59.1115Z" fill="black" mask="url(#path-1-inside-1_2049_254)"/>
+<g filter="url(#filter1_i_2049_254)">
+<path d="M33.3141 13.2999C34.2072 11.0986 36.1714 11.3983 37.5343 13.344L76.685 69.2383C78.9074 72.4112 78.1303 76.7857 74.9512 78.9991L57.9938 90.805L44.5129 102.733C40.8909 105.938 35.1982 104.58 33.7527 99.9646C21.976 62.3652 28.8903 24.2034 33.3141 13.2999Z" fill="#6C537F"/>
+</g>
+<g filter="url(#filter2_i_2049_254)">
+<path d="M173.049 13.2999C172.156 11.0986 170.192 11.3983 168.829 13.344L129.678 69.2383C127.456 72.4112 128.233 76.7857 131.412 78.9991L148.369 90.805L161.85 102.733C165.472 105.938 171.165 104.58 172.611 99.9646C184.387 62.3652 177.473 24.2034 173.049 13.2999Z" fill="#6C537F"/>
+</g>
+<g filter="url(#filter3_i_2049_254)">
+<path d="M58.0259 48.2784C58.9413 46.1837 60.8561 46.359 62.3034 48.1285L78.8221 68.3245C81.5541 71.6646 80.6427 76.6572 76.9068 78.8167L70.5723 82.4782L64.9608 86.498C61.3891 89.0567 56.3498 87.7096 55.3034 83.4424C51.7718 69.0404 55.3511 54.3988 58.0259 48.2784Z" fill="#3C2B49"/>
+</g>
+<g filter="url(#filter4_i_2049_254)">
+<path d="M145.906 48.6502C145.601 46.1715 144.037 46.0999 142.641 48.1706L128.389 69.3061C126.463 72.1629 126.902 75.9967 129.424 78.344L132.783 81.4699C135.98 85.3263 142.031 84.4287 143.336 79.5921C146.746 66.9522 146.646 54.6638 145.906 48.6502Z" fill="#3C2B49"/>
+</g>
+<g filter="url(#filter5_i_2049_254)">
+<ellipse cx="105.052" cy="142.804" rx="7" ry="3" fill="#9E7896"/>
+</g>
+<ellipse cx="65.7986" cy="122.304" rx="24.94" ry="19.0678" transform="rotate(5.82381 65.7986 122.304)" fill="white"/>
+<ellipse cx="24.94" cy="19.0678" rx="24.94" ry="19.0678" transform="matrix(-0.994839 0.10147 0.10147 0.994839 167.675 100.804)" fill="white"/>
+<ellipse cx="73.0525" cy="120.804" rx="9" ry="13" fill="black"/>
+<ellipse cx="139.052" cy="120.804" rx="9" ry="13" fill="black"/>
+<path d="M176.793 130.106C186.47 126.304 192.157 124.973 202.793 124.106" stroke="black"/>
+<path d="M30.0524 133.106C20.3755 129.304 14.6883 127.973 4.05238 127.106" stroke="black"/>
+<path d="M176.293 138.315C188.429 136.567 195.337 136.425 207.853 137.747" stroke="black"/>
+<path d="M31.6135 141.315C19.477 139.567 12.5689 139.425 0.052539 140.747" stroke="black"/>
+<path d="M175.052 143.768C187.26 144.918 194.008 146.402 205.865 150.625" stroke="black"/>
+<path d="M32.8534 146.768C20.6458 147.918 13.8973 149.402 2.0412 153.625" stroke="black"/>
+<defs>
+<filter id="filter0_i_2049_254" x="21.3674" y="-3" width="165.662" height="179.983" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="-3"/>
+<feGaussianBlur stdDeviation="2"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_2049_254"/>
+</filter>
+<filter id="filter1_i_2049_254" x="27.2334" y="11.7642" width="55.7188" height="92.7185" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="5"/>
+<feGaussianBlur stdDeviation="4"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_2049_254"/>
+</filter>
+<filter id="filter2_i_2049_254" x="123.411" y="11.7642" width="55.7188" height="92.7185" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="-5"/>
+<feGaussianBlur stdDeviation="4"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_2049_254"/>
+</filter>
+<filter id="filter3_i_2049_254" x="53.8284" y="46.7544" width="26.5764" height="47.0377" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="20"/>
+<feGaussianBlur stdDeviation="3"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_2049_254"/>
+</filter>
+<filter id="filter4_i_2049_254" x="127.193" y="46.6982" width="19.1338" height="45.1753" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="20"/>
+<feGaussianBlur stdDeviation="4"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_2049_254"/>
+</filter>
+<filter id="filter5_i_2049_254" x="98.0525" y="139.804" width="14" height="6" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="2" operator="dilate" in="SourceAlpha" result="effect1_innerShadow_2049_254"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="2.15"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_2049_254"/>
+</filter>
+</defs>
+</svg>
+    <div>
+      <h1>MusicCat Listener</h1>
+      <p class="byline">Made by kitscreates</p>
+      <p>Listens for music, recognises the piece you're playing, and tells <span data-name>the cat</span> on your ESP32 screen how to move.</p>
+    </div>
+  </header>
+
+  <div class="banner" id="noSerial">
+    <b>This browser can't talk to the board.</b> Open this file in Google Chrome or Microsoft Edge instead.
+  </div>
+
+  <section>
+    <h2>1. Connect <span data-name>the cat</span></h2>
+    <p>Plug the board into this laptop with the USB cable. Press Connect, then pick the board in the list
+       (it's usually called "USB Serial" or "CH340") and press Connect again.</p>
+    <div class="row">
+      <button id="connectBtn">Connect <span data-name>the cat</span></button>
+      <button id="disconnectBtn" class="secondary" disabled>Disconnect</button>
+      <button id="anyPortBtn" class="link">My board isn't in the list</button>
+    </div>
+    <div class="status"><span class="dot" id="boardDot"></span><span id="boardStatus">Not connected</span></div>
+    <div class="help" id="boardHelp" hidden></div>
+  </section>
+
+  <section>
+    <h2>2. Pick what to listen to</h2>
+    <p><b>Browser tab</b> takes the sound straight from a tab like YouTube or the Spotify web player. It hears only the music,
+       never the room, so it's the most reliable choice when the music plays on this laptop.
+       <b>Microphone</b> hears the room: music from a speaker, or you playing an instrument. A built-in sound
+       recogniser tells music (including quiet classical) apart from talking and other noises,
+       though loud talking right next to the laptop can still pause <span data-name>the cat</span>.</p>
+    <div class="row">
+      <button id="tabBtn">Listen to a browser tab</button>
+      <button id="micBtn">Use the microphone</button>
+      <button id="stopBtn" class="secondary" disabled>Stop listening</button>
+    </div>
+    <label class="slider"><span>Sensitivity</span>
+      <input type="range" id="sens" min="-2" max="3" step="0.1" value="0">
+      <output id="sensVal">1.0×</output>
+    </label>
+    <div class="status"><span class="dot" id="audioDot"></span><span id="audioStatus">Not listening</span></div>
+    <div class="help" id="audioHelp" hidden></div>
+    <div class="status"><span class="dot" id="yamDot"></span><span id="yamStatus">Sound recogniser: getting ready…</span></div>
+  </section>
+
+  <section>
+    <h2>What <span data-name>the cat</span> hears</h2>
+    <div class="meters">
+      <span>Loudness</span><div class="bar"><div id="levelBar"></div></div>
+      <span>Sounds like music</span><div class="bar"><div id="musicBar"></div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>Music?</small><b id="musicText">…</b></div>
+      <div class="stat"><small>Now playing</small><b id="pieceText">…</b></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><small><span data-name="cap">The cat</span> said</small><b id="saidText" class="said">…</b></div>
+    </div>
+    <div class="hear" id="hearText"></div>
+  </section>
+
+  <section>
+    <h2>Teach <span data-name>the cat</span> a piece</h2>
+    <p><span data-name="cap">The cat</span> already knows <span id="libCount">hundreds of</span> pieces, mostly classical piano. For anything else (film music, pop songs),
+       start listening with the microphone, type the name, press <b>Start teaching</b>, play the piece once (at least 20 seconds,
+       the whole piece is best), then press <b>Done</b>. It's saved on this laptop.</p>
+    <div class="row">
+      <input type="text" id="teachTitle" placeholder="Piece name, e.g. Summer" maxlength="60">
+      <input type="text" id="teachWho" placeholder="Composer or artist (optional)" maxlength="40">
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="teachBtn">Start teaching</button>
+      <button id="teachDoneBtn" class="secondary" disabled>Done, save it</button>
+      <button id="teachCancelBtn" class="link" hidden>Cancel</button>
+    </div>
+    <div class="status"><span class="dot" id="teachDot"></span><span id="teachStatus">Not teaching</span></div>
+    <p class="sub">Or teach it from a MIDI file of the piece (type the name above first if you like):
+      <input type="file" id="midiFile" accept=".mid,.midi"></p>
+    <ul class="taught" id="taughtList"></ul>
+  </section>
+
+  <section>
+    <h2>Test without music</h2>
+    <p>Checks that the cable and the cat work, without any sound. For 15 seconds <span data-name>the cat</span> sways to pretend music that gets
+       louder, then the music stops and <span data-name>the cat</span> says something nice.</p>
+    <button id="demoBtn" class="secondary" disabled>Show <span data-name>the cat</span></button>
+  </section>
+
+  <footer>
+    <ul>
+      <li>Keep this tab open while <span data-name>the cat</span> vibes. It's fine to switch to other tabs or windows.</li>
+      <li><span data-name="cap">The cat</span> knows it's music about 1.5 seconds after it starts, classical included, and stops within about a second when the music stops.</li>
+      <li>After about 10 to 15 seconds of playing, the piece's name appears here and on the screen, if <span data-name>the cat</span> knows it. When you stop, <span data-name>the cat</span> tells you what it thought.</li>
+      <li>Piece recognition works best for piano. It needs the piece in its library or taught to it. If it isn't sure, it doesn't guess.</li>
+      <li>If Connect says the port is busy, close the Arduino IDE's Serial Monitor (or the whole Arduino IDE) and try again.</li>
+    </ul>
+    <p class="credits">It recognises sounds with Google's YAMNet (Apache 2.0) and pieces with a library built from the ASAP dataset,
+       Craig Sapp's Humdrum editions of Beethoven, Mozart and Joplin, and the Fryderyk Chopin Institute's first editions (CC BY 4.0).
+       Parts of that library are for non-commercial use only (CC BY-NC-SA 4.0). Full credits are in CREDITS.md in the project.</p>
+  </footer>
+</main>
+
+<!-- The listening code. It runs on the browser's audio thread. -->
+<script type="text/plain" id="earCode">
+/*EAR_CODE*/
+</script>
+
+<!-- The sound recogniser and the music critic. They run in a background worker. -->
+<script type="text/plain" id="brainCode">
+/*BRAIN_CODE*/
+</script>
+
+<!-- YAMNet's numbers (about 3 MB), packed as text so this page works as a single file. -->
+<script>
+/*YAM_PAYLOAD*/
+</script>
+
+<!-- The piece recogniser. It runs in a second background worker. -->
+<script type="text/plain" id="matcherCode">
+/*MATCHER_CODE*/
+</script>
+
+<!-- The piece library: names and note patterns of the pieces the cat knows. -->
+<script>
+/*SONG_LIB*/
+</script>
+
+<script>
+/*SONGID_CODE*/
+</script>
+
+<script>
+/*MIND_CODE*/
+</script>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+// ---------------------------------------------------------------------------
+// Talking to the board over USB (Web Serial)
+// ---------------------------------------------------------------------------
+const BOARD_FILTERS = [
+  { usbVendorId: 0x1a86 },  // CH340 / CH9102 (what these boards use)
+  { usbVendorId: 0x10c4 },  // CP210x
+  { usbVendorId: 0x0403 },  // FTDI
+  { usbVendorId: 0x303a },  // Espressif built-in USB
+];
+let port = null, writer = null, reader = null, keepReading = false;
+let pendingWrites = 0, catSaidHi = false, pingTimer = null, pingTries = 0;
+const encoder = new TextEncoder();
+
+function setBoard(state, text, help) {
+  $("boardDot").className = "dot " + state;
+  $("boardStatus").textContent = text;
+  $("boardHelp").hidden = !help;
+  $("boardHelp").textContent = help || "";
+}
+
+async function connect(useFilters) {
+  if (!("serial" in navigator)) return;
+  try {
+    port = await navigator.serial.requestPort(useFilters ? { filters: BOARD_FILTERS } : {});
+  } catch (e) {
+    return;  // the person closed the list without choosing
+  }
+  try {
+    await port.open({ baudRate: 115200 });
+  } catch (e) {
+    port = null;
+    setBoard("bad", "Couldn't open the board",
+      "The port is busy. Close the Arduino IDE's Serial Monitor (or the whole Arduino IDE), unplug and replug the board, then try again.");
+    return;
+  }
+  // Release the reset lines so opening the port doesn't hold the board in reset.
+  try { await port.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch (e) {}
+  writer = port.writable.getWriter();
+  keepReading = true;
+  readLoop();
+  catSaidHi = false; pingTries = 0;
+  setBoard("warn", `Connected. Waiting for ${charName()} to say hi…`);
+  $("connectBtn").disabled = true; $("disconnectBtn").disabled = false; $("demoBtn").disabled = false;
+  clearInterval(pingTimer);
+  pingTimer = setInterval(() => {
+    if (catSaidHi) { clearInterval(pingTimer); return; }
+    pingTries++;
+    send("?\n", true);
+    if (pingTries === 7) {
+      setBoard("warn", `Connected, but ${charName()} hasn't answered`,
+        "Is the newest MusicCat program uploaded to the board? If you just uploaded it, press the board's RST button. Also check you picked the right port.");
+    }
+  }, 1000);
+}
+
+async function readLoop() {
+  const decoder = new TextDecoder();
+  let buffer = "";
+  while (port && port.readable && keepReading) {
+    reader = port.readable.getReader();
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let i;
+        while ((i = buffer.indexOf("\n")) >= 0) {
+          handleBoardLine(buffer.slice(0, i).trim());
+          buffer = buffer.slice(i + 1);
+        }
+        if (buffer.length > 1000) buffer = "";
+      }
+    } catch (e) {
+      // a garbled byte or an unplugged cable; the loop decides what to do
+    } finally {
+      try { reader.releaseLock(); } catch (e) {}
+      reader = null;
+    }
+  }
+}
+
+function handleBoardLine(line) {
+  if (line.startsWith("MEOW")) {
+    const n = line.slice(4).replace(/ready$/i, "").trim();          // the board says its name
+    if (n && n !== "MusicCat") { boardName = n; showNames(); }
+    if (!catSaidHi) setBoard("good", `Connected. ${charName(true)} says hi!`);
+    catSaidHi = true;
+  } else if (line.startsWith("MOOD ")) {
+    catSaidHi = true;
+    if ($("boardDot").className !== "dot good") setBoard("good", `Connected. ${charName(true)} says hi!`);
+  } else if (line.startsWith("Screen not found")) {
+    setBoard("bad", "The board can't find its screen",
+      "Open config.h (a tab in the Arduino IDE), change BOARD_TYPE to 1 (one USB port) or 2 (two USB ports), and upload again.");
+  }
+}
+
+function send(text, important) {
+  if (!writer) return;
+  if (pendingWrites > 2 && !important) return;   // the cable is busy; skip this update
+  pendingWrites++;
+  writer.write(encoder.encode(text))
+    .catch(() => lostBoard())
+    .finally(() => { pendingWrites--; });
+}
+
+async function disconnect() {
+  keepReading = false;
+  clearInterval(pingTimer);
+  stopDemo();
+  try { if (reader) await reader.cancel(); } catch (e) {}
+  try { if (writer) { writer.releaseLock(); } } catch (e) {}
+  try { if (port) await port.close(); } catch (e) {}
+  writer = null; port = null; pendingWrites = 0;
+  setBoard("", "Not connected");
+  $("connectBtn").disabled = false; $("disconnectBtn").disabled = true; $("demoBtn").disabled = true;
+}
+
+function lostBoard() {
+  if (!port) return;
+  disconnect().then(() => setBoard("bad", "The board was unplugged", "Plug it back in and press Connect."));
+}
+
+if ("serial" in navigator) {
+  navigator.serial.addEventListener("disconnect", e => { if (e.target === port) lostBoard(); });
+} else {
+  $("noSerial").style.display = "block";
+  ["connectBtn", "anyPortBtn"].forEach(id => $(id).disabled = true);
+}
+
+$("connectBtn").onclick = () => connect(true);
+$("anyPortBtn").onclick = () => connect(false);
+$("disconnectBtn").onclick = () => disconnect();
+
+// ---------------------------------------------------------------------------
+// Listening (Web Audio). The real work happens in the "ear" code above.
+// ---------------------------------------------------------------------------
+/*PAGE_CODE*/
+</script>
+</body>
+</html>

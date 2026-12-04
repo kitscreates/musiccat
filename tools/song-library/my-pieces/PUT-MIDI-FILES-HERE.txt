@@ -1,0 +1,3 @@
+Put MIDI files of pieces here, named "Composer - Title.mid",
+then run: node add_pieces.js
+See README.md in the folder above.

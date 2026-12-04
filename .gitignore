@@ -1,0 +1,19 @@
+# score collections and note lists made by tools/song-library (large; downloaded or generated)
+tools/song-library/datasets/
+tools/song-library/notes/
+
+# YAMNet model and the files extracted from it (tools/yamnet)
+tools/yamnet/yamnet.tflite
+tools/yamnet/layers.json
+tools/yamnet/weights.bin
+tools/yamnet/fe_*.npy
+tools/yamnet/labels.json
+
+# Python and editor clutter
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+
+# installed by "npm install" in the character folder
+node_modules/

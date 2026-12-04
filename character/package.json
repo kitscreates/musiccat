@@ -1,0 +1,12 @@
+{
+  "name": "musiccat-character",
+  "private": true,
+  "description": "Turns a character's drawings and settings.js into firmware/MusicCat/character.h",
+  "scripts": {
+    "cat": "node make_character.js cat",
+    "ginger": "node make_character.js ginger"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1"
+  }
+}
