@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a MusicCat</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="description" content="Build a piano practice buddy cat on an ESP32 that recognises what you play, vibes with you and gives cute commentary. A beginner firmware project by kitscreates.">
+<meta property="og:title" content="Build a MusicCat">
+<meta property="og:description" content="A piano practice buddy cat on an ESP32 that recognises what you play, vibes with you and gives cute commentary.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kittyyliu.github.io/musiccat/">
+<meta property="og:image" content="https://kittyyliu.github.io/musiccat/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly maker's how-to, second person, short steps, warnings said plainly.
+   IDEA: a plain white workbench page; the only colour is the board and the cat's screen.
+   PICTURE: the Cheap Yellow Display itself, its screen cycling listening, praise, sleepy, asleep.
+   COLOUR and TYPE: white, near-black ink, grey buttons, PCB yellow; Pixelify Sans titles, Nunito text.
+   LAYOUT: one column, no cards and no rounded corners; byline, title, download, then the board; numbered sections. */
+:root{color-scheme:light;--bg:#FFFFFF;--ink:#1A1A1A;--quiet:#5E5E5E;--line:#BDBDBD;--button:#E6E6E6;--button-hover:#D6D6D6;--warn:#B42318}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--ink);text-underline-offset:3px}
+a:hover{color:var(--quiet)}
+.wrap{max-width:780px;margin:0 auto;padding:0 max(5vw,18px)}
+h1,h2,h3{font-family:"Pixelify Sans",Nunito,system-ui,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,7vw,58px);letter-spacing:.005em}
+h2{font-size:clamp(28px,4.4vw,36px);margin-top:64px}
+h3{font-size:22px;margin-top:34px}
+p{margin:12px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:#F1F1F1;padding:1px 5px;overflow-wrap:anywhere}
+.by{display:flex;align-items:center;gap:14px;padding-top:34px;font-weight:700;font-size:15px}
+.by img{width:76px;height:auto;flex:none}
+.by span{color:var(--quiet);font-weight:600}
+.hero h1{margin-top:18px}
+.lede{font-size:clamp(18px,2.3vw,20px);max-width:62ch;margin-top:16px}
+.ctas{display:flex;flex-direction:column;gap:12px;align-items:center;margin-top:28px}
+.btn{font:inherit;font-weight:800;font-size:17px;border:0;background:var(--button);color:var(--ink);padding:12px 20px;min-height:48px;cursor:pointer;border-radius:0}
+.btn:hover{background:var(--button-hover);color:var(--ink)}
+a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.gh{font-weight:700;font-size:16px}
+.btn:disabled{opacity:.6;cursor:progress}
+.btn small{font-weight:600;opacity:.85}
+.btn.alt{font-size:15px;min-height:40px;padding:7px 12px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.jump{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:30px;font-weight:700;font-size:16px}
+.wide{max-width:780px;margin:0 auto;padding:0 max(5vw,18px)}
+.board{margin:30px auto 0;padding:0;max-width:300px}
+.board svg{display:block;width:100%;height:auto}
+.board figcaption{font-size:15px;color:var(--quiet);margin-top:6px}
+.board figcaption b{color:var(--ink)}
+.scr{opacity:0;animation:cycle 16s infinite}
+.scr:nth-of-type(1){animation-delay:0s}.scr:nth-of-type(2){animation-delay:4s}.scr:nth-of-type(3){animation-delay:8s}.scr:nth-of-type(4){animation-delay:12s}
+@keyframes cycle{0%{opacity:0}3%{opacity:1}25%{opacity:1}28%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.scr{animation:none}.scr:nth-of-type(1){opacity:1}}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:18px 0 0}
+ol.steps>li{counter-increment:s;position:relative;padding-left:52px;margin:0 0 18px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:-3px;font-family:"Pixelify Sans",sans-serif;font-weight:700;font-size:28px;color:var(--quiet);width:36px;text-align:right}
+ul.list{padding-left:22px;margin:14px 0}
+ul.list>li{margin:0 0 10px}
+.url{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
+.url code{font-size:14px;padding:6px 8px}
+figure.pic{margin:26px 0 0}
+figure.pic img{display:block;width:100%;height:auto}
+.moods{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px}
+.moods li{font-size:14px;font-weight:700;line-height:1.3}
+.moods img{display:block;width:100%;height:auto;margin-bottom:5px}
+.moods.looks{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:600px){.moods{grid-template-columns:repeat(2,minmax(0,1fr))}.moods.looks{grid-template-columns:minmax(0,1fr)}}
+figure.pic figcaption{font-size:15px;color:var(--quiet);margin-top:6px}
+footer{margin-top:72px;padding:28px 0 48px;font-size:15px;color:var(--quiet)}
+footer .made{display:flex;align-items:center;gap:12px;font-family:"Pixelify Sans",sans-serif;font-weight:700;font-size:24px;color:var(--ink)}
+footer .made img{width:52px;height:auto}
+@media (max-width:600px){body{font-size:16px}ol.steps>li{padding-left:40px}ol.steps>li::before{width:28px;font-size:24px}h2{margin-top:52px}.by img{width:60px}}
+</style>
+</head>
+<body>
+<header class="hero wrap">
+  <div class="by"><img src="logo.svg" alt="MusicCat logo: a black cat's face"><div>kitscreates<br><span>Beginner firmware project</span></div></div>
+  <h1>Build a MusicCat</h1>
+  <p class="lede">I built a piano practice buddy cat in a ESP-32 that identifies what pieces I play, vibes with me, and gives me cute commentary! It works with any type of music, not just piano. Here's how to make your own :)</p>
+  <div class="ctas">
+    <a class="btn" href="https://github.com/kittyyliu/musiccat/archive/refs/heads/main.zip">Download everything <small>· ZIP, 11 MB</small></a>
+    <a class="gh" href="https://github.com/kittyyliu/musiccat">View on GitHub</a>
+  </div>
+</header>
+
+<div class="wide">
+  <figure class="board">
+    <svg viewBox="0 0 900 600" role="img" aria-label="The ESP32-2432S028 board with the cat on its screen, cycling through listening to music, saying something nice, getting sleepy and asleep">
+      <defs>
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+      </defs>
+      <rect x="70" y="560" width="760" height="24" fill="#000000" opacity=".16" filter="url(#soft)"/>
+      <path d="M842 300 C 870 300, 875 380, 900 392" stroke="#3A3A3A" stroke-width="16" fill="none"/>
+      <rect x="826" y="276" width="30" height="48" fill="#B8B4C4"/><rect x="826" y="276" width="30" height="8" fill="#DAD7E3"/>
+      <rect x="30" y="20" width="812" height="556" fill="#F2C230"/>
+      <rect x="30" y="20" width="812" height="6" fill="#FFE07A"/>
+      <rect x="30" y="570" width="812" height="6" fill="#C99A12"/>
+      <g fill="#FFFFFF" stroke="#C99A12" stroke-width="5">
+        <circle cx="58" cy="48" r="13"/><circle cx="814" cy="48" r="13"/><circle cx="58" cy="548" r="13"/><circle cx="814" cy="548" r="13"/>
+      </g>
+      <rect x="78" y="40" width="704" height="516" fill="#141219"/>
+      <rect x="78" y="40" width="704" height="4" fill="#3B3746"/>
+      <g>
+        <image class="scr" href="screen-listening.png" x="110" y="58" width="640" height="480"/>
+        <image class="scr" href="screen-praise.png" x="110" y="58" width="640" height="480"/>
+        <image class="scr" href="screen-sleepy.png" x="110" y="58" width="640" height="480"/>
+        <image class="scr" href="screen-asleep.png" x="110" y="58" width="640" height="480"/>
+      </g>
+      <text x="812" y="298" transform="rotate(90 812 298)" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="17" fill="#C99A12" font-weight="700">ESP32-2432S028</text>
+    </svg>
+  </figure>
+</div>
+
+<main class="wrap">
+  <nav class="jump" aria-label="On this page">
+    <a href="#parts">Get the parts</a><a href="#arduino">Set up Arduino</a><a href="#upload">Upload the cat</a><a href="#music">Play it some music</a><a href="#yours">Make it yours</a><a href="#trouble">Troubleshooting</a>
+  </nav>
+  <p>Unzip the download first. Inside are the cat program for the board, the listener page for your laptop, and guides for changing everything. You'll use the free Arduino IDE to put the cat on the board.</p>
+
+
+  <h2 id="parts">1. Get the parts</h2>
+  <ul class="list">
+    <li><b>An ESP32-2432S028R board</b> (<a href="https://www.amazon.com/DIYmalls-ESP32-2432S028R-Resistive-Touchscreen-Development/dp/B0DNM4SKSJ">buy it on Amazon</a>), often called the "Cheap Yellow Display" or CYD, with a 2.8-inch touchscreen built in. Some have one USB port and newer ones have two. Both work. If you buy one somewhere else, check the model number, since lookalike boards with other screen sizes won't work.</li>
+    <li><b>A USB data cable</b> that fits your board. Lots of cheap cables only charge and can't carry data. One that came with a phone usually works.</li>
+    <li><b>A laptop</b> (Windows, Mac or Linux) with Google Chrome or Microsoft Edge. Safari and Firefox can't talk to the board.</li>
+  </ul>
+  <p>That's it: no soldering, no wiring and no microphone module. Your laptop does the listening, and the cable powers the board and carries the music to it.</p>
+
+  <h3>How the listening part works</h3>
+  <p>The listener page hears your laptop's microphone, or takes the sound straight from a browser tab. First, Google's YAMNet sound recogniser checks that it really is music, so talking, clapping and typing don't count. That takes about a second and a half. Then the page compares the notes with a library of 534 classical piano pieces plus everyday tunes like Happy Birthday, and only names a piece when it's sure.</p>
+  <p>About 47 times a second, it sends the board how loud the music is and how loud each range of notes is, which drives the swaying and the visualiser. It also sends the piece's name, and something nice to say when you stop. Everything runs on your laptop, so there's no account, sign-up or API key.</p>
+
+  <h2 id="arduino">2. Set up the Arduino IDE</h2>
+  <ol class="steps">
+    <li>Download and install <b>Arduino IDE 2</b> from <a href="https://www.arduino.cc/en/software">arduino.cc/en/software</a>.</li>
+    <li>Open its settings (<b>File › Preferences</b> on Windows, <b>Arduino IDE › Settings</b> on a Mac). Paste this into <b>Additional boards manager URLs</b> and click <b>OK</b>:
+      <div class="url"><code id="boardsUrl">https://espressif.github.io/arduino-esp32/package_esp32_index.json</code><button class="btn alt" type="button" id="copyUrl">Copy</button></div></li>
+    <li>Open <b>Tools › Board › Boards Manager</b>, search for <code>esp32</code>, and install <b>esp32 by Espressif Systems</b> (not "Arduino ESP32 Boards"). It's a big download, so give it 5 to 15 minutes.</li>
+    <li>Open <b>Sketch › Include Library › Manage Libraries</b>, search for <code>LovyanGFX</code>, and install <b>LovyanGFX by lovyan03</b>. If it asks about extra libraries, choose <b>Install all</b>.</li>
+  </ol>
+  <p>MusicCat was tested with esp32 3.3.12 and LovyanGFX 1.3.0.</p>
+
+  <h2 id="upload">3. Upload the cat</h2>
+  <ol class="steps">
+    <li>Unzip the download. On Windows, right-click it and choose <b>Extract All</b>, because double-clicking only peeks inside.</li>
+    <li>In the Arduino IDE, choose <b>File › Open</b> and open <code>MusicCat.ino</code> from the <code>firmware/MusicCat</code> folder. Keep the files in that folder together.</li>
+    <li>Plug in the board and choose <b>Tools › Board › esp32 › ESP32 Dev Module</b>.</li>
+    <li>Choose the board in <b>Tools › Port</b>. It's something like <code>COM3</code> on Windows, or <code>/dev/cu.usbserial-110</code> on a Mac. Not sure which? Unplug the board and see which one disappears.</li>
+    <li>Click <b>Upload</b> (the arrow at the top left). The first build takes 1 to 3 minutes. If it sits on <b>Connecting…</b>, hold the <b>BOOT</b> button on the board until the percentages start.</li>
+    <li>When it says <b>Done uploading</b>, your cat appears with "Waiting for the laptop..." in the corner. Tap the screen to pet it.</li>
+  </ol>
+  <h3>If the upload doesn't work</h3>
+  <ul class="list">
+    <li><b>Upload fails with "Unable to verify flash chip connection"?</b> This happens a lot on Macs. Set <b>Tools › Upload Speed</b> to <b>115200</b> and upload again.</li>
+    <li><b>No port shows up?</b> Try another cable first. If that doesn't fix it, install the CH340 USB driver from <a href="https://www.wch-ic.com">wch-ic.com</a>.</li>
+    <li><b>Screen stays white or black, or the colors look wrong?</b> Open the <code>config.h</code> tab and follow its comments: set <code>BOARD_TYPE</code> to <code>1</code> for a one-port board or <code>2</code> for a two-port board, or <code>FLIP_COLORS</code> to <code>true</code> if the cat looks like a photo negative. Then upload again.</li>
+  </ul>
+
+  <h2 id="music">4. Play it some music</h2>
+  <ol class="steps">
+    <li>Close the Arduino IDE's Serial Monitor if it's open. Only one program can use the board's connection at a time.</li>
+    <li>Open <code>listener/music-listener.html</code> in Chrome or Edge. On a Mac, right-click it and choose <b>Open With › Google Chrome</b>, because double-clicking may open Safari.</li>
+    <li>Click <b>Connect the cat</b>, choose the entry that says <b>USB Serial</b> or <b>CH340</b>, and click <b>Connect</b>. The page says "Connected. The cat says hi!"</li>
+    <li>Click <b>Show the cat</b>. With no music at all, the cat sways to pretend music for 15 seconds, then says something nice. Now you know the cable and the program work.</li>
+    <li>Choose what it listens to. <b>Listen to a browser tab</b> is best for music playing on the laptop: pick the <b>Chrome Tab</b> option and turn on <b>Also share tab audio</b>. <b>Use the microphone</b> is for a speaker, or for you playing an instrument.</li>
+    <li>Play something. About 1.5 seconds later the cat starts swaying. If it knows the piece, it names it within 5 to 10 seconds. About a second after you stop, it blushes and tells you what it thought.</li>
+  </ol>
+  <p>Test in that order (the cable, then music, then recognising pieces), so if something doesn't work you know which part to look at.</p>
+  <p><b>Teach it a new piece:</b> start the microphone, type the piece's name (any language works), press <b>Start teaching</b>, play it once, and press <b>Done, save it</b>.</p>
+  <figure class="pic">
+    <ul class="moods" aria-label="The cat's moods">
+      <li><img src="mood-sitting.png" alt="" width="320" height="240">Sitting</li>
+      <li><img src="mood-looking.png" alt="" width="320" height="240">Looking around</li>
+      <li><img src="mood-vibing.png" alt="" width="320" height="240">Vibing to music</li>
+      <li><img src="mood-talking.png" alt="" width="320" height="240">Saying something nice</li>
+      <li><img src="mood-sleepy.png" alt="" width="320" height="240">Getting sleepy</li>
+      <li><img src="mood-asleep.png" alt="" width="320" height="240">Asleep</li>
+      <li><img src="mood-petted.png" alt="" width="320" height="240">Being petted</li>
+      <li><img src="mood-startled.png" alt="" width="320" height="240">Startled awake</li>
+    </ul>
+    <figcaption>Everything it does. Leave it alone for 30 seconds and it starts nodding off. Music or a tap wakes it straight up.</figcaption>
+  </figure>
+
+  <h2 id="yours">5. Make it yours</h2>
+  <p>Everything you might want to change lives in a small file of its own, so you don't have to read the rest of the code. <code>docs/CUSTOMIZE.md</code> in the download walks through each one.</p>
+  <ul class="list">
+    <li><b>The character.</b> Change the cat's eyes, blush, tail or size in <code>character/cat/settings.js</code>, or use your own drawing. Then run <code>node make_character.js cat</code> in the <code>character</code> folder and upload. (This needs <a href="https://nodejs.org">Node.js</a>.) There's a ginger cat in <code>character/ginger</code> to try too.</li>
+    <li><b>The colors.</b> The room, the visualiser, the glow and the light are in <code>firmware/MusicCat/theme.h</code>. There's a sunset theme to try in <code>firmware/example-themes</code>.</li>
+    <li><b>The behavior.</b> How soon it gets sleepy, how fast it sways, and the light on the back are in <code>firmware/MusicCat/config.h</code>.</li>
+    <li><b>What it says.</b> Its name and every line it says are in the <code>PERSONALITY</code> block at the top of <code>listener/music-listener.html</code>.</li>
+    <li><b>The pieces it knows.</b> Teach it on the page, or build MIDI files into the page with <code>tools/song-library</code>.</li>
+  </ul>
+  <figure class="pic">
+    <ul class="moods looks" aria-label="Example looks">
+      <li><img src="look-regular.png" alt="" width="640" height="480">Regular theme</li>
+      <li><img src="look-sunset.png" alt="" width="640" height="480">Sunset theme</li>
+      <li><img src="look-ginger.png" alt="" width="640" height="480">Ginger cat</li>
+    </ul>
+  </figure>
+
+  <h2 id="trouble">Troubleshooting</h2>
+  <ul class="list">
+    <li><b>The page can't connect:</b> close the Arduino IDE's Serial Monitor, unplug and replug the board, then click Connect again.</li>
+    <li><b>It connects, but the cat never moves:</b> the board has a different program on it. Upload <code>MusicCat.ino</code> from the same download as the page, then press <b>RST</b> on the board.</li>
+    <li><b>"Music?" stays at No:</b> check that the page says "Sound recogniser: ready". Then turn up <b>Sensitivity</b>, turn up the music, or use <b>Listen to a browser tab</b>.</li>
+    <li><b>It doesn't name the piece:</b> it only names pieces it knows, and only when it's sure. Teach it the piece and play for at least 15 seconds. Piano works best.</li>
+    <li><b>The screen says "no signal":</b> the listener page stopped sending. Check that its tab is still open and connected.</li>
+  </ul>
+  <p>When you're done, just unplug the board. There's nothing to eject. Just don't unplug it in the middle of an upload.</p>
+</main>
+
+<footer class="wrap">
+  <div class="made"><img src="logo.svg" alt="">Made by kitscreates</div>
+  <p>MusicCat recognises sounds with Google's YAMNet (Apache 2.0), and pieces with a library built from public score collections, some of which are licensed for non-commercial use only (CC BY-NC-SA 4.0). The cat is inspired by Jiji from Studio Ghibli's <i>Kiki's Delivery Service</i>. Full credits are in <code>CREDITS.md</code> in the download.</p>
+</footer>
+
+<script>
+{
+  const copyBtn = document.getElementById("copyUrl"), url = document.getElementById("boardsUrl");
+  copyBtn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(url.textContent); copyBtn.textContent = "Copied"; setTimeout(() => copyBtn.textContent = "Copy", 1600); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(url); const s = getSelection(); s.removeAllRanges(); s.addRange(r); copyBtn.textContent = "Press Ctrl+C or ⌘C"; }
+  });
+}
+</script>
+</body>
+</html>
