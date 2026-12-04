@@ -6,8 +6,6 @@ A little character on a ESP-32 board that listens to music with you. It sways wh
 
 It was made for a piano player but it reacts to any music: a song on YouTube, a speaker in the room, or you playing an instrument.
 
-![The cat swaying to a Chopin nocturne, with the piece's name at the top and the visualiser behind it](docs/images/cat-listening.png)
-
 ## What it does
 
 - **Moves to music.** It sways, bobs its head and curls its tail, with a music visualiser (bars from low notes to high) and a soft glow behind it. The light on the back of the board blinks on strong notes.
@@ -16,8 +14,6 @@ It was made for a piano player but it reacts to any music: a song on YouTube, a 
 - **Has a personality.** It comments when it recognises a piece and praises you when you stop. Names in any language (晴天, Für Elise) show up on the board.
 - **Gets sleepy.** After 30 seconds of quiet it starts nodding off, then falls asleep under the stars. Music or a tap wakes it up.
 - **Likes being petted.** Tap the screen.
-
-![The cat blushing with hearts, saying "That was so good, I love Chopin!"](docs/images/cat-praise.png)
 
 ## How it works
 
@@ -53,8 +49,6 @@ If you've used Arduino before, the short version is:
 ## Make it yours
 
 Everything you might want to change has its own place, written so you don't have to read the rest of the code.
-
-![The same project three ways: the default cat, the cat with the Sunset theme, and the ginger cat example](docs/images/make-it-yours.png)
 
 | To change… | Use | Then |
 | --- | --- | --- |
