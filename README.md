@@ -2,11 +2,9 @@
 
 # MusicCat
 
-Made by kitscreates.
+A little character on a ESP-32 board that listens to music with you. It sways when music plays, names the piece if it knows it, and when you finish playing it says something nice while hearts float up. When it's quiet for a while it gets sleepy, dozes off, and the screen dims.
 
-A little character on a cheap touchscreen board that listens to music with you. It sways when music plays (further the louder it gets), names the piece if it knows it, and when you stop it blushes and says something nice while hearts float up. When it's quiet for a while it gets sleepy, dozes off, and the screen dims.
-
-It was made for a piano player, so it knows over 500 classical piano pieces, but it reacts to any music: a song on YouTube, a speaker in the room, or you playing an instrument.
+It was made for a piano player but it reacts to any music: a song on YouTube, a speaker in the room, or you playing an instrument.
 
 ![The cat swaying to a Chopin nocturne, with the piece's name at the top and the visualiser behind it](docs/images/cat-listening.png)
 
